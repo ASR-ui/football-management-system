@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}:root{color-scheme:light}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}</style>
+<title>Football Academy Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky top bar, left module nav (becomes a scrolling tab row on phones), one content column of tables and modal forms. */
+:root{
+  --bg:#f2f4ee; --surface:#ffffff; --surface-2:#f7f8f4; --ink:#17211b; --muted:#59675d; --line:#dde2d6;
+  --accent:#1d6a44; --accent-ink:#ffffff; --accent-soft:#e1efe6;
+  --good:#1d7a48; --good-soft:#dff1e5; --bad:#b3261e; --bad-soft:#f8e1de; --warn:#965600; --warn-soft:#fbeccf;
+  --shadow:0 10px 40px rgba(20,35,25,.18);
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1511; --surface:#161f19; --surface-2:#1b261f; --ink:#e5ebe5; --muted:#92a197; --line:#27342b;
+  --accent:#4cc283; --accent-ink:#06140b; --accent-soft:#1a3326;
+  --good:#5fd08e; --good-soft:#18331f; --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f0b45a; --warn-soft:#38290f;
+  --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1511; --surface:#161f19; --surface-2:#1b261f; --ink:#e5ebe5; --muted:#92a197; --line:#27342b;
+  --accent:#4cc283; --accent-ink:#06140b; --accent-soft:#1a3326;
+  --good:#5fd08e; --good-soft:#18331f; --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f0b45a; --warn-soft:#38290f;
+  --shadow:0 10px 40px rgba(0,0,0,.55); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:8px;padding:.5rem .9rem;font-weight:600;cursor:pointer;min-height:38px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad)} .btn.danger:hover{border-color:var(--bad)}
+.btn.solid-danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{padding:.25rem .65rem;min-height:30px;font-size:.85rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding-block:32px}
+.login-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:var(--shadow)}
+.brand-mark{display:flex;align-items:center;gap:12px}
+.crest{width:42px;height:42px;flex:none}
+.brand-name{font-family:var(--display);font-size:1.55rem;font-weight:700;line-height:1}
+.brand-sub{color:var(--muted);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.login h1{font-size:2.2rem;margin:22px 0 4px}
+.login p.lead{color:var(--muted);margin:0 0 18px}
+.hint{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;color:var(--muted);font-size:.85rem}
+.hint code{font-family:ui-monospace,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.hint button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--accent);font-weight:600}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;min-width:0}
+.field label{font-weight:600;font-size:.85rem}
+.field .help{color:var(--muted);font-size:.78rem}
+.input,select.input,textarea.input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;min-height:40px}
+.input:focus{border-color:var(--accent)}
+textarea.input{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pw{position:relative}.pw .input{padding-right:64px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:6px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:.55rem .75rem;margin:0 0 12px;font-size:.88rem;font-weight:500}
+
+/* shell */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.top .brand-mark{margin-right:auto}
+.top .crest{width:34px;height:34px}
+.top .brand-name{font-size:1.3rem}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.role{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;padding-block:22px 60px}
+.nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(70px + env(safe-area-inset-top,0px));align-self:start}
+.nav button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:none;border-radius:8px;padding:.55rem .75rem;cursor:pointer;font-weight:600;color:var(--muted)}
+.nav button:hover{background:var(--surface-2);color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.nav .count{font-size:.75rem;font-weight:600;opacity:.8;font-variant-numeric:tabular-nums}
+.nav .sep{height:1px;background:var(--line);margin:8px 6px}
+main{min-width:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.page-head h1{font-size:2.3rem}
+.page-head p{margin:4px 0 0;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .input{width:auto;min-width:0;flex:1 1 220px;max-width:340px}
+.toolbar select.input{flex:0 1 200px}
+.toolbar .grow{flex:1}
+.check{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.88rem;cursor:pointer}
+
+/* tables */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+td{padding:.65rem .9rem;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+td.num,th.num{text-align:right}
+td.id{color:var(--muted);width:1%}
+td.act{text-align:right;white-space:nowrap}
+td.act .btn+.btn{margin-left:6px}
+.name{font-weight:600}
+.sub{color:var(--muted);font-size:.82rem}
+.empty{padding:34px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:1rem;margin-bottom:2px}
+
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.neutral{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+/* dashboard */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tile .v{font-family:var(--display);font-size:2.3rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .s{color:var(--muted);font-size:.82rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.panel h2{font-size:1.35rem;margin-bottom:10px}
+.panel + .panel{margin-top:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;align-items:center;gap:10px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.72rem;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.dot.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.report{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px}
+.result{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);color:var(--ink);font-weight:600}
+.result b{font-family:var(--display);font-size:1.5rem;color:var(--accent)}
+.note{color:var(--muted);font-size:.82rem;margin-top:22px}
+textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;min-height:180px}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(8,16,11,.55);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.modal{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin:auto}
+.modal h2{font-size:1.7rem;margin-bottom:14px}
+.modal .msg{margin:0 0 14px;color:var(--muted)}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0 0 14px}
+.kv dt{color:var(--muted);font-size:.85rem}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:10px;font-weight:600;box-shadow:var(--shadow);max-width:90vw}
+.toast.bad{background:var(--bad);color:#fff}
+
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:14px 50px}
+  .nav{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}
+  .nav button{white-space:nowrap;border:1px solid var(--line);flex:none}
+  .nav .sep{display:none}
+  .page-head h1{font-size:1.9rem}
+  .row2{grid-template-columns:1fr}
+  .kv{grid-template-columns:100px 1fr}
+}
+@media (prefers-reduced-motion:no-preference){.toast{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+</style>
+
+</head><body>
+<div id="app"></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+  const [y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);
+  return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d;
+}
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
+const validMobile=m=>/^\d{10}$/.test(m);
+const validEmail=e=>e.includes('@')&&e.includes('.');
+
+/* ---------- server connection ---------- */
+let db={programs:[],coaches:[],batches:[],players:[],attendance:[],fees:[],users:[]};
+class ApiError extends Error{}
+async function api(method,url,data){
+  let res;
+  try{res=await fetch(url,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin'})}
+  catch(e){throw new ApiError('Cannot reach the server. Make sure server.py is running.')}
+  let out=null;try{out=await res.json()}catch(e){}
+  if(res.status===401&&url!=='/api/login'&&session){session=null;closeModal();render();throw new ApiError('Your session ended. Log in again.')}
+  if(!res.ok)throw new ApiError((out&&out.error)||('Server error ('+res.status+')'));
+  return out;
+}
+async function reload(){db=await api('GET','/api/data');if(session&&$('#nav')){renderNav();renderMain()}}
+
+/* ---------- permission table (same rules as MENUS in main.py) ---------- */
+const OWNER=['owner'],BOTH=['owner','staff'];
+const PERM={
+  players:{add:BOTH,view:BOTH,search:BOTH,update:BOTH,delete:BOTH},
+  programs:{add:BOTH,view:BOTH,search:OWNER,update:OWNER,delete:OWNER},
+  batches:{add:BOTH,view:BOTH,search:OWNER,delete:OWNER},
+  coaches:{add:OWNER,view:OWNER,search:OWNER,delete:OWNER},
+  attendance:{mark:BOTH,view:BOTH,search:BOTH,update:BOTH,delete:OWNER,total:OWNER,percent:OWNER},
+  fees:{add:BOTH,view:BOTH,pay:BOTH,pending:BOTH},
+  users:{add:OWNER,view:OWNER,delete:OWNER},
+};
+const MODS=[
+  {id:'dashboard',label:'Dashboard'},
+  {id:'players',label:'Players',table:'players'},
+  {id:'programs',label:'Programs',table:'programs'},
+  {id:'batches',label:'Batches',table:'batches'},
+  {id:'coaches',label:'Coaches',table:'coaches'},
+  {id:'attendance',label:'Attendance',table:'attendance'},
+  {id:'fees',label:'Fees',table:'fees'},
+  {id:'users',label:'Users',table:'users'}
+];
+let session=null;
+const can=(m,a)=>!!session&&PERM[m]&&PERM[m][a]&&PERM[m][a].includes(session.role);
+const visible=m=>m==='dashboard'||(session&&Object.values(PERM[m]).some(r=>r.includes(session.role)));
+
+/* ---------- lookups ---------- */
+const prog=id=>db.programs.find(x=>x.program_id===id);
+const coach=id=>db.coaches.find(x=>x.coach_id===id);
+const batch=id=>db.batches.find(x=>x.batch_id===id);
+const player=id=>db.players.find(x=>x.player_id===id);
+const feeOf=pid=>db.fees.find(x=>x.player_id===pid);
+const nm=(o,k)=>o?o[k]:'(deleted)';
+const opts=(list,v,l,sel)=>list.map(x=>`<option value="${esc(x[v])}"${String(x[v])===String(sel)?' selected':''}>${esc(typeof l==='function'?l(x):x[l])}</option>`).join('');
+const strOpts=(list,sel)=>list.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+
+/* ---------- UI state ---------- */
+const ui={view:'dashboard',q:{},attPlayer:'',attDate:'',pendingOnly:false,theme:null,locked:0,fails:0,report:{}};
+
+/* ---------- toast + modal ---------- */
+function toast(msg,bad){
+  const el=document.createElement('div');el.className='toast'+(bad?' bad':'');el.textContent=msg;
+  $('#toast').appendChild(el);setTimeout(()=>el.remove(),3200);
+}
+let lastFocus=null;
+function closeModal(){const o=$('#ov');if(o)o.remove();if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+function modal(title,body,opt={}){
+  lastFocus=document.activeElement;
+  closeModal();
+  const o=document.createElement('div');o.className='overlay';o.id='ov';
+  o.innerHTML=`<form class="modal" id="mform" role="dialog" aria-modal="true" aria-labelledby="mt" novalidate>
+    <h2 id="mt">${esc(title)}</h2>${body}<p class="err" id="merr" role="alert" hidden></p>
+    <div class="mact"><button type="button" class="btn ghost" data-close>${opt.onSubmit?'Cancel':'Close'}</button>
+    ${opt.onSubmit?`<button class="btn ${opt.danger?'solid-danger':'primary'}" type="submit">${esc(opt.label||'Save')}</button>`:''}</div></form>`;
+  document.body.appendChild(o);
+  lastFocus=lastFocus;
+  const f=$('#mform');
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!opt.onSubmit)return closeModal();
+    const sb=f.querySelector('button[type=submit]');if(sb)sb.disabled=true;
+    const r=await opt.onSubmit(f);
+    if(typeof r==='string'){const er=$('#merr');if(er){er.textContent=r;er.hidden=false}if(sb)sb.disabled=false}
+    else closeModal();
+  });
+  if(opt.onInput)f.addEventListener('input',e=>opt.onInput(f,e));
+  o.addEventListener('mousedown',e=>{if(e.target===o)closeModal()});
+  const first=f.querySelector('input:not([type=hidden]),select,textarea')||f.querySelector('.btn.primary,.solid-danger,[data-close]');
+  if(first)first.focus();
+}
+function confirmBox(title,msg,label,fn){
+  modal(title,`<p class="msg">${msg}</p>`,{label,danger:true,onSubmit:async()=>{try{await fn()}catch(e){return e.message}}});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const field=(id,label,input,help)=>`<div class="field"><label for="${id}">${label}</label>${input}${help?`<span class="help">${help}</span>`:''}</div>`;
+const val=(f,id)=>f.elements[id]?f.elements[id].value.trim():'';
+
+/* ---------- render: root ---------- */
+const crest=`<svg class="crest" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><path d="M24 11l8.5 6.2-3.2 10H18.7l-3.2-10z" fill="var(--accent-ink)"/><path d="M24 11V6M32.5 17.2l5-2.6M29.3 27.2l3.6 4.8M18.7 27.2L15.1 32M15.5 17.2l-5-2.6" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
+function render(){
+  if(!session)return renderLogin();
+  if(!visible(ui.view))ui.view='dashboard';
+  $('#app').innerHTML=`
+  <header class="top"><div class="wrap">
+    <div class="brand-mark">${crest}<div><div class="brand-name">FAMS</div></div></div>
+    <div class="who"><span>${esc(session.username)}</span><span class="role">${esc(session.role)}</span></div>
+    <button class="btn sm ghost" data-act="theme" aria-label="Switch light or dark theme">Theme</button>
+    <button class="btn sm ghost" data-act="pw">Password</button>
+    <button class="btn sm" data-act="logout">Log out</button>
+  </div></header>
+  <div class="wrap shell"><nav class="nav" aria-label="Modules" id="nav"></nav><main id="main" tabindex="-1"></main></div>`;
+  renderNav();renderMain();
+}
+function counts(m){const t=MODS.find(x=>x.id===m).table;return t?db[t].length:''}
+function renderNav(){
+  const items=MODS.filter(m=>visible(m.id));
+  $('#nav').innerHTML=items.map((m,i)=>`${m.id==='backup'?'<div class="sep"></div>':''}<button data-act="nav" data-id="${m.id}"${m.id===ui.view?' aria-current="page"':''}><span>${m.label}</span><span class="count">${counts(m.id)}</span></button>`).join('');
+}
+function renderMain(){
+  const fn={dashboard:vDash,players:vPlayers,programs:vPrograms,batches:vBatches,coaches:vCoaches,attendance:vAttendance,fees:vFees,users:vUsers}[ui.view];
+  $('#main').innerHTML=fn();
+  bindFilters();
+}
+function go(v){ui.view=v;renderNav();renderMain();window.scrollTo(0,0)}
+
+/* ---------- login ---------- */
+function renderLogin(){
+  $('#app').innerHTML=`<div class="wrap login"><form class="login-card" id="lform" novalidate>
+    <div class="brand-mark">${crest}<div><div class="brand-name">FAMS</div><div class="brand-sub">Football academy</div></div></div>
+    <h1>Log in</h1><p class="lead">Owners manage everything. Staff handle daily work.</p>
+    <p class="err" id="lerr" role="alert" hidden></p>
+    ${field('l_user','Username','<input class="input" id="l_user" autocomplete="username" autocapitalize="none" spellcheck="false">')}
+    ${field('l_pass','Password',`<div class="pw"><input class="input" id="l_pass" type="password" autocomplete="current-password"><button type="button" id="l_show">Show</button></div>`)}
+    <button class="btn primary" id="l_go" style="width:100%;justify-content:center" type="submit">Log in</button>
+    <div class="hint" id="l_hint" hidden>First time here? Log in as <code>owner</code> / <code>owner123</code>, then use Password in the top bar to set your own.
+    <button type="button" id="l_fill_o">Fill owner</button></div>
+  </form></div>`;
+  const u=$('#l_user'),p=$('#l_pass'),er=$('#lerr');
+  $('#l_show').onclick=e=>{const s=p.type==='password';p.type=s?'text':'password';e.target.textContent=s?'Hide':'Show'};
+  $('#l_fill_o').onclick=()=>{u.value='owner';p.value='owner123'};
+  api('GET','/api/status').then(r=>{const hint=$('#l_hint');if(hint&&r.default_owner)hint.hidden=false}).catch(e=>{er.textContent=e.message;er.hidden=false});
+  u.focus();
+  $('#lform').onsubmit=async e=>{
+    e.preventDefault();er.hidden=true;
+    const go=$('#l_go');go.disabled=true;
+    try{
+      const me=await api('POST','/api/login',{username:u.value.trim(),password:p.value});
+      session={username:me.username,role:me.role,id:me.id};ui.view='dashboard';
+      await reload();render();
+    }catch(x){er.textContent=x.message;er.hidden=false;go.disabled=false}
+  };
+}
+
+/* ---------- generic table ---------- */
+function table(cols,rows,emptyTitle,emptyMsg){
+  if(!rows.length)return `<div class="tablewrap"><div class="empty"><b>${emptyTitle}</b>${emptyMsg||''}</div></div>`;
+  return `<div class="tablewrap"><table><thead><tr>${cols.map(c=>`<th class="${c.cls||''}">${c.h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const head=(title,sub,btns)=>`<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="toolbar" style="margin:0">${btns||''}</div></div>`;
+const btn=(act,label,cls='',id='')=>`<button class="btn ${cls}" data-act="${act}"${id!==''?` data-id="${id}"`:''}>${label}</button>`;
+const searchBox=(ph)=>`<input class="input" id="q" type="search" placeholder="${ph}" value="${esc(ui.q[ui.view]||'')}" aria-label="${ph}">`;
+const match=(q,...vals)=>!q||vals.join(' ').toLowerCase().includes(q.toLowerCase());
+const chip=(t,c)=>`<span class="chip ${c}">${esc(t)}</span>`;
+
+/* Re-render only the table while typing so the search box keeps focus */
+function bindFilters(){
+  const q=$('#q');
+  if(q)q.addEventListener('input',()=>{ui.q[ui.view]=q.value;const t=$('#tbl');if(t)t.innerHTML=TBL[ui.view]()});
+  const ap=$('#fAttP'),ad=$('#fAttD'),po=$('#fPend');
+  if(ap)ap.onchange=()=>{ui.attPlayer=ap.value;$('#tbl').innerHTML=TBL.attendance()};
+  if(ad)ad.onchange=()=>{ui.attDate=ad.value;$('#tbl').innerHTML=TBL.attendance()};
+  if(po)po.onchange=()=>{ui.pendingOnly=po.checked;$('#tbl').innerHTML=TBL.fees()};
+}
+
+/* ---------- dashboard ---------- */
+function vDash(){
+  const t=todayStr(),todays=db.attendance.filter(a=>a.attendance_date===t);
+  const pres=todays.filter(a=>a.status==='Present').length;
+  const tot=db.fees.reduce((s,f)=>s+f.total_fee,0),paid=db.fees.reduce((s,f)=>s+f.paid_amount,0),pend=r2(tot-paid);
+  const tiles=[];
+  if(can('players','view'))tiles.push(['Players',db.players.length,`${db.players.filter(p=>p.position==='GK').length} goalkeepers`]);
+  if(can('batches','view'))tiles.push(['Batches',db.batches.length,`${db.programs.length} programs`]);
+  if(can('coaches','view'))tiles.push(['Coaches',db.coaches.length,'on the staff list']);
+  if(can('attendance','view'))tiles.push(['Present today',todays.length?pres+' / '+todays.length:'–',todays.length?'marked today':'nothing marked yet']);
+  if(can('fees','view')){tiles.push(['Fees collected',money(paid),`of ${money(tot)}`]);tiles.push(['Fees pending',money(pend),`${db.fees.filter(f=>f.pending_amount>0).length} players owe`])}
+  const steps=[['Program',db.programs.length,'programs'],['Coach',db.coaches.length,'coaches'],['Batch',db.batches.length,'batches'],['Player',db.players.length,'players'],['Attendance and fees',db.attendance.length+db.fees.length,'records']];
+  const owing=db.fees.filter(f=>f.pending_amount>0).sort((a,b)=>b.pending_amount-a.pending_amount).slice(0,5);
+  const recent=[...db.attendance].sort((a,b)=>b.attendance_id-a.attendance_id).slice(0,6);
+  return head('Dashboard',`Signed in as ${esc(session.username)}. ${session.role==='owner'?'You have full access.':'Some modules are owner only.'}`)+
+  `<div class="tiles">${tiles.map(([k,v,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+  <div class="cols">
+    <section class="panel"><h2>Set up order</h2><ul class="steps">${steps.map(([n,c,w],i)=>`<li><span class="dot ${c?'done':''}">${c?'✓':i+1}</span><span><b>${n}</b> <span class="sub">${c} ${w}</span></span></li>`).join('')}</ul>
+      <p class="sub" style="margin:12px 0 0">A fee record is created automatically when a player is added, using the program fee.</p></section>
+    ${can('fees','pending')?`<section class="panel"><h2>Biggest pending fees</h2>${owing.length?`<ul class="list">${owing.map(f=>{const p=player(f.player_id);return `<li><span>${esc(nm(p,'player_name'))}</span><b>${money(f.pending_amount)}</b></li>`}).join('')}</ul>`:'<p class="sub">Every fee is paid up.</p>'}</section>`:''}
+    ${can('attendance','view')?`<section class="panel"><h2>Latest attendance</h2>${recent.length?`<ul class="list">${recent.map(a=>`<li><span>${esc(nm(player(a.player_id),'player_name'))} <span class="sub">${fmtDate(a.attendance_date)}</span></span>${chip(a.status,a.status==='Present'?'good':'bad')}</li>`).join('')}</ul>`:'<p class="sub">No attendance marked yet.</p>'}</section>`:''}
+  </div>`;
+}
+
+/* ---------- players ---------- */
+const TBL={};
+TBL.players=()=>{
+  const q=ui.q.players||'';
+  const rows=db.players.filter(p=>match(q,p.player_id,p.player_name,p.mobile,p.position,nm(prog(p.program_id),'program_name'),nm(batch(p.batch_id),'batch_name')));
+  return table([
+    {h:'ID',cls:'id',f:p=>p.player_id},
+    {h:'Name',f:p=>`<span class="name">${esc(p.player_name)}</span>`},
+    {h:'Mobile',f:p=>esc(p.mobile)},
+    {h:'Position',f:p=>chip(p.position,'neutral')},
+    {h:'Program',f:p=>esc(nm(prog(p.program_id),'program_name'))},
+    {h:'Batch',f:p=>esc(nm(batch(p.batch_id),'batch_name'))},
+    {h:'',cls:'act',f:p=>btn('p-view','Details','sm',p.player_id)+(can('players','update')?btn('p-edit','Edit mobile','sm',p.player_id):'')+(can('players','delete')?btn('p-del','Delete','sm danger',p.player_id):'')}
+  ],rows,q?'No player matches':'No players yet',q?'Try a different name, id or mobile.':'Add programs, a coach and a batch first, then add a player.');
+};
+function vPlayers(){
+  return head('Players','Admissions, positions and contact details.',can('players','add')?btn('p-add','Add player','primary'):'')+
+  `<div class="toolbar">${searchBox('Search by id, name, mobile, program or batch')}</div><div id="tbl">${TBL.players()}</div>`;
+}
+function batchOptsFor(pid,sel){const l=db.batches.filter(b=>b.program_id===Number(pid));return l.length?opts(l,'batch_id','batch_name',sel):'<option value="">No batch in this program</option>'}
+function playerAdd(){
+  if(!db.programs.length||!db.batches.length)return toast('Add a program and a batch before adding players.',true);
+  const p0=db.programs[0].program_id;
+  modal('Add player',
+    field('f_name','Player name','<input class="input" id="f_name" maxlength="100" autocomplete="off">')+
+    `<div class="row2">${field('f_mobile','Mobile number','<input class="input" id="f_mobile" inputmode="numeric" maxlength="10" autocomplete="off">','10 digits')}
+    ${field('f_email','Email','<input class="input" id="f_email" type="email" autocomplete="off">')}</div>`+
+    field('f_addr','Address','<textarea class="input" id="f_addr"></textarea>')+
+    `<div class="row2">${field('f_pos','Position',`<select class="input" id="f_pos">${strOpts(['GK','DEF','MID','FWD'])}</select>`)}
+    ${field('f_date','Admission date',`<input class="input" id="f_date" type="date" value="${todayStr()}">`)}</div>
+    <div class="row2">${field('f_prog','Program',`<select class="input" id="f_prog">${opts(db.programs,'program_id',x=>x.program_name+' · '+money(x.fees),p0)}</select>`)}
+    ${field('f_batch','Batch',`<select class="input" id="f_batch">${batchOptsFor(p0)}</select>`)}</div>`,
+    {label:'Add player',
+     onInput:(f,e)=>{if(e.target.id==='f_prog')f.elements.f_batch.innerHTML=batchOptsFor(f.elements.f_prog.value)},
+     onSubmit:async f=>{
+      const name=val(f,'f_name'),mobile=val(f,'f_mobile'),email=val(f,'f_email'),addr=val(f,'f_addr'),pos=val(f,'f_pos'),date=val(f,'f_date');
+      const pid=Number(val(f,'f_prog')),bid=Number(val(f,'f_batch'));
+      if(!name)return 'Enter the player name.';
+      if(!validMobile(mobile))return 'Mobile number should be 10 digits only.';
+      if(db.players.some(p=>p.mobile===mobile))return 'This mobile number is already used by another player.';
+      if(!validEmail(email))return 'Invalid email address.';
+      if(!validDate(date))return 'Enter a real admission date.';
+      if(!prog(pid))return 'Choose a program.';
+      if(!batch(bid))return 'This program has no batch yet. Add a batch first.';
+      try{const r=await api('POST','/api/players',{player_name:name,mobile,email,address:addr,position:pos,admission_date:date,program_id:pid,batch_id:bid});
+        await reload();toast(`Player added. Player id = ${r.player_id}`)}catch(e){return e.message}
+    }});
+}
+function playerView(id){
+  const p=player(id);if(!p)return;const f=feeOf(id);
+  modal(p.player_name,`<dl class="kv"><dt>Player id</dt><dd>${p.player_id}</dd><dt>Mobile</dt><dd>${esc(p.mobile)}</dd><dt>Email</dt><dd>${esc(p.email)}</dd>
+  <dt>Address</dt><dd>${esc(p.address||'–')}</dd><dt>Position</dt><dd>${esc(p.position)}</dd><dt>Admitted</dt><dd>${fmtDate(p.admission_date)}</dd>
+  <dt>Program</dt><dd>${esc(nm(prog(p.program_id),'program_name'))}</dd><dt>Batch</dt><dd>${esc(nm(batch(p.batch_id),'batch_name'))}</dd>
+  <dt>Fees</dt><dd>${f?`${money(f.paid_amount)} paid of ${money(f.total_fee)}`:'No fee record'}</dd></dl>`);
+}
+function playerEdit(id){
+  const p=player(id);if(!p)return;
+  modal('Update mobile number',`<p class="msg">${esc(p.player_name)} (id ${p.player_id})</p>`+field('f_mobile','New mobile number',`<input class="input" id="f_mobile" inputmode="numeric" maxlength="10" value="${esc(p.mobile)}">`,'10 digits'),
+  {onSubmit:async f=>{const m=val(f,'f_mobile');
+    if(!validMobile(m))return 'Mobile number should be 10 digits only.';
+    if(db.players.some(x=>x.mobile===m&&x.player_id!==id))return 'This mobile number is already used by another player.';
+    try{await api('PUT','/api/players/'+id,{mobile:m});await reload();toast('Player updated.')}catch(e){return e.message}}});
+}
+function playerDel(id){
+  const p=player(id);if(!p)return;
+  confirmBox('Delete player',`Delete <b>${esc(p.player_name)}</b>? Their attendance and fee records are deleted too.`,'Delete',async()=>{
+    await api('DELETE','/api/players/'+id);await reload();toast('Player deleted.');});
+}
+
+/* ---------- programs ---------- */
+TBL.programs=()=>{
+  const q=ui.q.programs||'';
+  const rows=db.programs.filter(p=>match(q,p.program_name));
+  return table([
+    {h:'ID',cls:'id',f:p=>p.program_id},
+    {h:'Program',f:p=>`<span class="name">${esc(p.program_name)}</span>`},
+    {h:'Duration',f:p=>p.duration+' months'},
+    {h:'Fees',cls:'num',f:p=>money(p.fees)},
+    {h:'Players',cls:'num',f:p=>db.players.filter(x=>x.program_id===p.program_id).length},
+    {h:'',cls:'act',f:p=>(can('programs','update')?btn('pr-edit','Update fees','sm',p.program_id):'')+(can('programs','delete')?btn('pr-del','Delete','sm danger',p.program_id):'')}
+  ],rows,q?'Program not found':'No programs yet','Add a program such as U10, U14 or U17.');
+};
+function vPrograms(){
+  return head('Programs','Age groups with their duration and fees.',can('programs','add')?btn('pr-add','Add program','primary'):'')+
+  (can('programs','search')?`<div class="toolbar">${searchBox('Search program name')}</div>`:'')+`<div id="tbl">${TBL.programs()}</div>`;
+}
+function feesValid(s){const n=Number(s);return s!==''&&isFinite(n)&&n>=0&&n<=99999999.99}
+function programAdd(){
+  modal('Add program',field('f_name','Program name','<input class="input" id="f_name" maxlength="100" placeholder="e.g. U10" autocomplete="off">')+
+  `<div class="row2">${field('f_dur','Duration (months)','<input class="input" id="f_dur" type="number" min="1" max="120" step="1">','1 to 120')}
+  ${field('f_fee','Fees (₹)','<input class="input" id="f_fee" type="number" min="0" step="0.01">')}</div>`,
+  {label:'Add program',onSubmit:async f=>{
+    const n=val(f,'f_name'),d=val(f,'f_dur'),fe=val(f,'f_fee');
+    if(!n)return 'Enter the program name.';
+    if(db.programs.some(p=>p.program_name.toLowerCase()===n.toLowerCase()))return 'A program with this name already exists.';
+    if(!/^\d+$/.test(d)||Number(d)<1||Number(d)>120)return 'Duration must be a whole number from 1 to 120.';
+    if(!feesValid(fe))return 'Fees must be an amount between 0 and 99999999.99.';
+    try{await api('POST','/api/programs',{program_name:n,duration:Number(d),fees:r2(Number(fe))});await reload();toast('Program added.')}catch(e){return e.message}}});
+}
+function programEdit(id){
+  const p=prog(id);if(!p)return;
+  modal('Update program fees',`<p class="msg">${esc(p.program_name)}. Existing player fee records keep their current totals.</p>`+field('f_fee','New fees (₹)',`<input class="input" id="f_fee" type="number" min="0" step="0.01" value="${p.fees}">`),
+  {onSubmit:async f=>{const v=val(f,'f_fee');if(!feesValid(v))return 'Fees must be an amount between 0 and 99999999.99.';try{await api('PUT','/api/programs/'+id,{fees:r2(Number(v))});await reload();toast('Program updated.')}catch(e){return e.message}}});
+}
+function programDel(id){
+  const p=prog(id);if(!p)return;
+  if(db.batches.some(b=>b.program_id===id)||db.players.some(x=>x.program_id===id))return toast('Cannot delete: batches or players are using this program.',true);
+  confirmBox('Delete program',`Delete program <b>${esc(p.program_name)}</b>?`,'Delete',async()=>{await api('DELETE','/api/programs/'+id);await reload();toast('Program deleted.')});
+}
+
+/* ---------- batches ---------- */
+TBL.batches=()=>{
+  const q=ui.q.batches||'';
+  const rows=db.batches.filter(b=>match(q,b.batch_name));
+  return table([
+    {h:'ID',cls:'id',f:b=>b.batch_id},
+    {h:'Batch',f:b=>`<span class="name">${esc(b.batch_name)}</span>`},
+    {h:'Timing',f:b=>chip(b.timing,b.timing==='Morning'?'warn':'neutral')},
+    {h:'Program',f:b=>esc(nm(prog(b.program_id),'program_name'))},
+    {h:'Coach',f:b=>esc(b.coach_id?nm(coach(b.coach_id),'coach_name'):'–')},
+    {h:'Starts',f:b=>fmtDate(b.start_date)},
+    {h:'Players',cls:'num',f:b=>db.players.filter(p=>p.batch_id===b.batch_id).length},
+    {h:'',cls:'act',f:b=>can('batches','delete')?btn('b-del','Delete','sm danger',b.batch_id):''}
+  ],rows,q?'Batch not found':'No batches yet','Add a program and a coach, then add a batch.');
+};
+function vBatches(){
+  return head('Batches','Training groups with timing and coach.',can('batches','add')?btn('b-add','Add batch','primary'):'')+
+  (can('batches','search')?`<div class="toolbar">${searchBox('Search batch name')}</div>`:'')+`<div id="tbl">${TBL.batches()}</div>`;
+}
+function batchAdd(){
+  if(!db.programs.length)return toast('Add a program first.',true);
+  if(!db.coaches.length)return toast(can('coaches','add')?'Add a coach first.':'No coach exists yet. Ask the owner to add one.',true);
+  modal('Add batch',field('f_name','Batch name','<input class="input" id="f_name" maxlength="100" autocomplete="off" placeholder="e.g. U10 Morning">')+
+  `<div class="row2">${field('f_time','Timing',`<select class="input" id="f_time">${strOpts(['Morning','Evening'])}</select>`)}
+  ${field('f_date','Start date',`<input class="input" id="f_date" type="date" value="${todayStr()}">`)}</div>
+  <div class="row2">${field('f_prog','Program',`<select class="input" id="f_prog">${opts(db.programs,'program_id','program_name')}</select>`)}
+  ${field('f_coach','Coach',`<select class="input" id="f_coach">${opts(db.coaches,'coach_id','coach_name')}</select>`)}</div>`,
+  {label:'Add batch',onSubmit:async f=>{
+    const n=val(f,'f_name'),d=val(f,'f_date');
+    if(!n)return 'Enter the batch name.';
+    if(!validDate(d))return 'Enter a real start date.';
+    try{await api('POST','/api/batches',{batch_name:n,timing:val(f,'f_time'),start_date:d,program_id:Number(val(f,'f_prog')),coach_id:Number(val(f,'f_coach'))});await reload();toast('Batch added.')}catch(e){return e.message}}});
+}
+function batchDel(id){
+  const b=batch(id);if(!b)return;
+  if(db.players.some(p=>p.batch_id===id))return toast('Cannot delete: players are in this batch.',true);
+  confirmBox('Delete batch',`Delete batch <b>${esc(b.batch_name)}</b>?`,'Delete',async()=>{await api('DELETE','/api/batches/'+id);await reload();toast('Batch deleted.')});
+}
+
+/* ---------- coaches ---------- */
+TBL.coaches=()=>{
+  const q=ui.q.coaches||'';
+  const rows=db.coaches.filter(c=>match(q,c.coach_name));
+  return table([
+    {h:'ID',cls:'id',f:c=>c.coach_id},
+    {h:'Coach',f:c=>`<span class="name">${esc(c.coach_name)}</span><div class="sub">${esc(c.specialization||'')}</div>`},
+    {h:'Mobile',f:c=>esc(c.mobile)},
+    {h:'Email',f:c=>esc(c.email)},
+    {h:'Joined',f:c=>fmtDate(c.joining_date)},
+    {h:'Batches',cls:'num',f:c=>db.batches.filter(b=>b.coach_id===c.coach_id).length},
+    {h:'',cls:'act',f:c=>can('coaches','delete')?btn('c-del','Delete','sm danger',c.coach_id):''}
+  ],rows,q?'Coach not found':'No coaches yet','Add the first coach.');
+};
+function vCoaches(){
+  return head('Coaches','Coaching staff and their specializations.',can('coaches','add')?btn('c-add','Add coach','primary'):'')+
+  `<div class="toolbar">${searchBox('Search coach name')}</div><div id="tbl">${TBL.coaches()}</div>`;
+}
+function coachAdd(){
+  modal('Add coach',field('f_name','Coach name','<input class="input" id="f_name" maxlength="100" autocomplete="off">')+
+  `<div class="row2">${field('f_mobile','Mobile number','<input class="input" id="f_mobile" inputmode="numeric" maxlength="10" autocomplete="off">','10 digits')}
+  ${field('f_email','Email','<input class="input" id="f_email" type="email" autocomplete="off">')}</div>
+  <div class="row2">${field('f_spec','Specialization','<input class="input" id="f_spec" maxlength="100" placeholder="e.g. Goalkeeping" autocomplete="off">')}
+  ${field('f_date','Joining date',`<input class="input" id="f_date" type="date" value="${todayStr()}">`)}</div>`,
+  {label:'Add coach',onSubmit:async f=>{
+    const n=val(f,'f_name'),m=val(f,'f_mobile'),e=val(f,'f_email'),d=val(f,'f_date');
+    if(!n)return 'Enter the coach name.';
+    if(!validMobile(m))return 'Mobile number should be 10 digits only.';
+    if(db.coaches.some(c=>c.mobile===m))return 'This mobile number is already used by another coach.';
+    if(!validEmail(e))return 'Invalid email address.';
+    if(!validDate(d))return 'Enter a real joining date.';
+    try{await api('POST','/api/coaches',{coach_name:n,mobile:m,email:e,specialization:val(f,'f_spec'),joining_date:d});await reload();toast('Coach added.')}catch(x){return x.message}}});
+}
+function coachDel(id){
+  const c=coach(id);if(!c)return;
+  if(db.batches.some(b=>b.coach_id===id))return toast('Cannot delete: this coach is assigned to a batch.',true);
+  confirmBox('Delete coach',`Delete coach <b>${esc(c.coach_name)}</b>?`,'Delete',async()=>{await api('DELETE','/api/coaches/'+id);await reload();toast('Coach deleted.')});
+}
+
+/* ---------- attendance ---------- */
+TBL.attendance=()=>{
+  const rows=db.attendance.filter(a=>(!ui.attPlayer||a.player_id===Number(ui.attPlayer))&&(!ui.attDate||a.attendance_date===ui.attDate))
+    .sort((a,b)=>b.attendance_date.localeCompare(a.attendance_date)||b.attendance_id-a.attendance_id);
+  return table([
+    {h:'ID',cls:'id',f:a=>a.attendance_id},
+    {h:'Player',f:a=>`<span class="name">${esc(nm(player(a.player_id),'player_name'))}</span>`},
+    {h:'Batch',f:a=>esc(nm(batch(a.batch_id),'batch_name'))},
+    {h:'Date',f:a=>fmtDate(a.attendance_date)},
+    {h:'Status',f:a=>chip(a.status,a.status==='Present'?'good':'bad')},
+    {h:'',cls:'act',f:a=>(can('attendance','update')?btn('a-edit','Change','sm',a.attendance_id):'')+(can('attendance','delete')?btn('a-del','Delete','sm danger',a.attendance_id):'')}
+  ],rows,ui.attPlayer||ui.attDate?'No records match':'No attendance yet','Mark attendance for a player to see it here.');
+};
+function vAttendance(){
+  const rep=ui.report;
+  const reports=(can('attendance','total')||can('attendance','percent'))?`<div class="report">
+    ${can('attendance','total')?`<section class="panel"><h2>Total present in a batch</h2>
+      <div class="row2">${field('r_batch','Batch',`<select class="input" id="r_batch">${opts(db.batches,'batch_id','batch_name',rep.batch)}</select>`)}
+      ${field('r_date','Date',`<input class="input" id="r_date" type="date" value="${rep.date||todayStr()}">`)}</div>
+      ${btn('rep-total','Count present','')}<div id="r_total">${rep.total||''}</div></section>`:''}
+    ${can('attendance','percent')?`<section class="panel"><h2>Attendance percentage</h2>
+      ${field('r_player','Player',`<select class="input" id="r_player">${opts(db.players,'player_id','player_name',rep.player)}</select>`)}
+      ${btn('rep-pct','Calculate','')}<div id="r_pct">${rep.pct||''}</div></section>`:''}</div>`:'';
+  return head('Attendance','Daily presence by player and batch.',can('attendance','mark')?btn('a-add','Mark attendance','primary'):'')+
+  `<div class="toolbar"><select class="input" id="fAttP" aria-label="Filter by player"><option value="">All players</option>${opts(db.players,'player_id','player_name',ui.attPlayer)}</select>
+   <input class="input" id="fAttD" type="date" value="${ui.attDate}" aria-label="Filter by date" style="max-width:190px">
+   <button class="btn sm ghost" data-act="att-clear">Clear filters</button></div><div id="tbl">${TBL.attendance()}</div>${reports}`;
+}
+function attAdd(){
+  if(!db.players.length)return toast('Add a player first.',true);
+  const p0=db.players[0];
+  modal('Mark attendance',
+    field('f_player','Player',`<select class="input" id="f_player">${opts(db.players,'player_id',p=>p.player_name+' (id '+p.player_id+')',p0.player_id)}</select>`)+
+    field('f_batch','Batch',`<select class="input" id="f_batch">${opts(db.batches,'batch_id','batch_name',p0.batch_id)}</select>`,'Defaults to the player\'s own batch.')+
+    `<div class="row2">${field('f_date','Date',`<input class="input" id="f_date" type="date" value="${todayStr()}">`)}
+    ${field('f_status','Status',`<select class="input" id="f_status">${strOpts(['Present','Absent'])}</select>`)}</div>`,
+    {label:'Mark',
+     onInput:(f,e)=>{if(e.target.id==='f_player'){const p=player(Number(f.elements.f_player.value));if(p)f.elements.f_batch.value=p.batch_id}},
+     onSubmit:async f=>{
+      const pid=Number(val(f,'f_player')),bid=Number(val(f,'f_batch')),d=val(f,'f_date');
+      if(!validDate(d))return 'Enter a real date.';
+      if(db.attendance.some(a=>a.player_id===pid&&a.batch_id===bid&&a.attendance_date===d))return 'Attendance for this player, batch and date is already marked. Use Change to edit it.';
+      try{await api('POST','/api/attendance',{player_id:pid,batch_id:bid,attendance_date:d,status:val(f,'f_status')});await reload();toast('Attendance marked.')}catch(e){return e.message}}});
+}
+function attEdit(id){
+  const a=db.attendance.find(x=>x.attendance_id===id);if(!a)return;
+  modal('Change attendance',`<p class="msg">${esc(nm(player(a.player_id),'player_name'))} on ${fmtDate(a.attendance_date)}</p>`+
+    field('f_status','Status',`<select class="input" id="f_status">${strOpts(['Present','Absent'],a.status)}</select>`),
+    {onSubmit:async f=>{try{await api('PUT','/api/attendance/'+id,{status:val(f,'f_status')});await reload();toast('Attendance updated.')}catch(e){return e.message}}});
+}
+function attDel(id){
+  confirmBox('Delete attendance','Delete this attendance record?','Delete',async()=>{await api('DELETE','/api/attendance/'+id);await reload();toast('Attendance deleted.')});
+}
+function repTotal(){
+  const b=$('#r_batch').value,d=$('#r_date').value;
+  if(!b)return toast('Choose a batch.',true);
+  if(!validDate(d))return toast('Enter a real date.',true);
+  const n=db.attendance.filter(a=>a.batch_id===Number(b)&&a.attendance_date===d&&a.status==='Present').length;
+  ui.report.batch=b;ui.report.date=d;
+  ui.report.total=`<div class="result"><b>${n}</b> present in ${esc(nm(batch(Number(b)),'batch_name'))} on ${fmtDate(d)}</div>`;
+  $('#r_total').innerHTML=ui.report.total;
+}
+function repPct(){
+  const p=$('#r_player').value;if(!p)return toast('Choose a player.',true);
+  const l=db.attendance.filter(a=>a.player_id===Number(p)),pr=l.filter(a=>a.status==='Present').length;
+  ui.report.player=p;
+  ui.report.pct=l.length?`<div class="result"><b>${r2(pr*100/l.length).toFixed(1)}%</b> present, ${pr} out of ${l.length} days</div>`:'<div class="result">No attendance records yet.</div>';
+  $('#r_pct').innerHTML=ui.report.pct;
+}
+
+/* ---------- fees ---------- */
+TBL.fees=()=>{
+  const rows=db.fees.filter(f=>!ui.pendingOnly||f.pending_amount>0);
+  return table([
+    {h:'Player',f:f=>{const p=player(f.player_id);return `<span class="name">${esc(nm(p,'player_name'))}</span><div class="sub">id ${f.player_id}${p?' · '+esc(p.mobile):''}</div>`}},
+    {h:'Total',cls:'num',f:f=>money(f.total_fee)},
+    {h:'Paid',cls:'num',f:f=>money(f.paid_amount)},
+    {h:'Pending',cls:'num',f:f=>f.pending_amount>0?`<b>${money(f.pending_amount)}</b>`:chip('Paid','good')},
+    {h:'Progress',f:f=>`<div class="bar" role="img" aria-label="${f.total_fee?Math.round(f.paid_amount*100/f.total_fee):100} percent paid"><i style="width:${f.total_fee?Math.min(100,f.paid_amount*100/f.total_fee):100}%"></i></div>`},
+    {h:'',cls:'act',f:f=>f.pending_amount>0&&can('fees','pay')?btn('f-pay','Pay fee','sm primary',f.player_id):''}
+  ],rows,ui.pendingOnly?'Nothing pending':'No fee records','A fee record is created when a player is added.');
+};
+function vFees(){
+  const tot=db.fees.reduce((s,f)=>s+f.total_fee,0),paid=db.fees.reduce((s,f)=>s+f.paid_amount,0);
+  return head('Fees',`${money(paid)} collected of ${money(tot)}. ${money(r2(tot-paid))} pending.`,can('fees','add')?btn('f-add','Add fee record',''):'')+
+  `<div class="toolbar"><label class="check"><input type="checkbox" id="fPend"${ui.pendingOnly?' checked':''}> Show pending fees only</label></div><div id="tbl">${TBL.fees()}</div>`;
+}
+function feePay(pid){
+  const f=feeOf(pid),p=player(pid);if(!f)return;
+  modal('Pay fee',`<p class="msg">${esc(nm(p,'player_name'))}. Pending amount is <b>${money(f.pending_amount)}</b>.</p>`+
+    field('f_amt','Amount paying now (₹)',`<input class="input" id="f_amt" type="number" min="0.01" step="0.01" max="${f.pending_amount}" value="${f.pending_amount}">`),
+    {label:'Record payment',onSubmit:async fm=>{
+      const a=Number(val(fm,'f_amt'));
+      if(!isFinite(a)||a<0.01)return 'Enter an amount of at least 0.01.';
+      if(a>f.pending_amount)return 'Amount is more than the pending fee.';
+      try{const r=await api('POST','/api/fees/'+pid+'/pay',{amount:a});await reload();toast(`Payment done. Pending fee now ${money(r.pending_amount)}.`)}catch(e){return e.message}}});
+}
+function feeAdd(){
+  const free=db.players.filter(p=>!feeOf(p.player_id));
+  if(!free.length)return toast('Every player already has a fee record. They are created when a player is added.',true);
+  modal('Add fee record',field('f_player','Player',`<select class="input" id="f_player">${opts(free,'player_id',p=>p.player_name+' (id '+p.player_id+')')}</select>`)+
+    `<div class="row2">${field('f_tot','Total fee (₹)','<input class="input" id="f_tot" type="number" min="0" step="0.01">')}
+    ${field('f_paid','Paid amount (₹)','<input class="input" id="f_paid" type="number" min="0" step="0.01" value="0">')}</div>`,
+    {label:'Add record',onSubmit:async f=>{
+      const t=val(f,'f_tot'),pd=val(f,'f_paid');
+      if(!feesValid(t))return 'Total fee must be between 0 and 99999999.99.';
+      if(!feesValid(pd))return 'Paid amount must be between 0 and 99999999.99.';
+      if(Number(pd)>Number(t))return 'Paid amount cannot be more than the total fee.';
+      try{await api('POST','/api/fees',{player_id:Number(val(f,'f_player')),total_fee:r2(Number(t)),paid_amount:r2(Number(pd))});await reload();toast('Fee record added.')}catch(e){return e.message}}});
+}
+
+/* ---------- users ---------- */
+TBL.users=()=>table([
+  {h:'ID',cls:'id',f:u=>u.user_id},
+  {h:'Username',f:u=>`<span class="name">${esc(u.username)}</span>${u.user_id===session.id?' <span class="sub">(you)</span>':''}`},
+  {h:'Role',f:u=>chip(u.role,u.role==='owner'?'good':'neutral')},
+  {h:'',cls:'act',f:u=>u.role==='staff'&&can('users','delete')?btn('u-del','Delete','sm danger',u.user_id):'<span class="sub">Owner accounts cannot be deleted</span>'}
+],db.users,'No accounts');
+function vUsers(){
+  return head('Users','Login accounts. Passwords are stored as SHA-256 hashes and never shown.',can('users','add')?btn('u-add','Add staff account','primary'):'')+`<div id="tbl">${TBL.users()}</div>`;
+}
+function userAdd(){
+  modal('Add staff account',field('f_user','Username','<input class="input" id="f_user" maxlength="50" autocomplete="off" autocapitalize="none">')+
+    field('f_pass','Password','<input class="input" id="f_pass" type="text" autocomplete="off">','At least 6 characters'),
+    {label:'Create account',onSubmit:async f=>{
+      const u=val(f,'f_user'),p=f.elements.f_pass.value;
+      if(!u)return 'Username cannot be empty.';
+      if(db.users.some(x=>x.username===u))return 'Username already exists.';
+      if(p.length<6)return 'Password is too short. Use at least 6 characters.';
+      try{await api('POST','/api/users',{username:u,password:p});await reload();toast('Staff account created.')}catch(e){return e.message}}});
+}
+function userDel(id){
+  const u=db.users.find(x=>x.user_id===id&&x.role==='staff');
+  if(!u)return toast('No staff account with that id. Owner accounts cannot be deleted.',true);
+  confirmBox('Delete staff account',`Delete the account <b>${esc(u.username)}</b>?`,'Delete',async()=>{await api('DELETE','/api/users/'+id);await reload();toast('Staff account deleted.')});
+}
+
+function changePw(){
+  modal('Change password',field('f_old','Current password','<input class="input" id="f_old" type="password" autocomplete="current-password">')+
+    field('f_new','New password','<input class="input" id="f_new" type="password" autocomplete="new-password">','At least 6 characters')+
+    field('f_new2','Repeat new password','<input class="input" id="f_new2" type="password" autocomplete="new-password">'),
+    {label:'Change password',onSubmit:async f=>{
+      const n=f.elements.f_new.value;
+      if(n.length<6)return 'Password is too short. Use at least 6 characters.';
+      if(n!==f.elements.f_new2.value)return 'The two new passwords do not match.';
+      try{await api('POST','/api/password',{old:f.elements.f_old.value,new:n});toast('Password changed.')}catch(e){return e.message}}});
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  nav:id=>go(id),
+  theme:()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'},
+  pw:changePw,
+  logout:async()=>{try{await api('POST','/api/logout')}catch(e){}session=null;closeModal();render()},
+  'p-add':playerAdd,'p-view':playerView,'p-edit':playerEdit,'p-del':playerDel,
+  'pr-add':programAdd,'pr-edit':programEdit,'pr-del':programDel,
+  'b-add':batchAdd,'b-del':batchDel,
+  'c-add':coachAdd,'c-del':coachDel,
+  'a-add':attAdd,'a-edit':attEdit,'a-del':attDel,'rep-total':repTotal,'rep-pct':repPct,
+  'att-clear':()=>{ui.attPlayer='';ui.attDate='';renderMain()},
+  'f-pay':feePay,'f-add':feeAdd,
+  'u-add':userAdd,'u-del':userDel
+};
+const NUMERIC=new Set(['p-view','p-edit','p-del','pr-edit','pr-del','b-del','c-del','a-edit','a-del','f-pay','u-del']);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-close]');if(!t)return;
+  if(t.hasAttribute('data-close'))return closeModal();
+  const fn=ACT[t.dataset.act];if(!fn)return;
+  if(t.dataset.act==='f-pay'||NUMERIC.has(t.dataset.act))fn(Number(t.dataset.id));
+  else if(t.dataset.act==='nav')fn(t.dataset.id);
+  else fn();
+});
+
+(async function boot(){
+  $('#app').innerHTML='<div class="wrap login"><p class="sub">Connecting to the server…</p></div>';
+  try{const me=await api('GET','/api/me');session={username:me.username,role:me.role,id:me.id};await reload();render()}
+  catch(e){render()}
+})();
+</script>
+
+</body></html>
